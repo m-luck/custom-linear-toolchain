@@ -152,6 +152,118 @@ PRIORITY_MAP = {
     "none": 0,
 }
 
+# Hardcoded enums for faster CLI and shell completion (update periodically)
+# Run `linear.py projects ENG && linear.py list | grep -o ' [A-Za-z].*' | sort -u` to refresh
+PROJECTS = [
+    "Secure & Throttled Ingestion for NuScale",
+    "Intercloud Mechanisms",
+    "Productionizing Analytics Dashboard",
+    "Productionizing Self-Hosting Datalabs",
+    "CI/CD for Github Actions",
+    "Public Document Ingestion Rework (Gordian + Revision Metadata)",
+    "Real-time Processing / Webhooks",
+    "Track Usage Statistics",
+    "Auth layer",
+    "Add Queue / Traffic Holding",
+    "Azure Terraform Automation",
+    "Workflows - Initial Batch",
+    "SOC 2 Type II Preparation",
+    "AI Artifact Editing v1",
+    "Internal AI System Enhancements v1",
+    "Template Generation / Population v1",
+    "Model Management v1",
+    "Agentic Chat UX",
+    "Artifact UX",
+    "ATG Pilot",
+    "Building Out Analytics Infrastructure",
+    "Chat v2 Analytics",
+    "[SCALE] External API Usage",
+    "Doc Ingestion - First Enterprise Customer",
+    "Doc Upload UX v1",
+    "Chat Sources - authoritative sources, hyperlinks",
+    "Schematics v1",
+    "Async Collaboration",
+    "Doc Intelligence v2",
+    "Code Health",
+    "Citations v2",
+    "Gordian Metadata and Revision",
+    "SPEAR",
+    "Migration to Agentic Chat",
+    "Artifact Editing v1",
+    "Block Output for Agents",
+    "Code Life Cycle Audit",
+    "Migration (NextJS -> FastAPI)",
+    "Chat Singularity",
+    "Observability",
+    "E2E Testing",
+    "Bill of Materials",
+    "Document Upload Enhancements 202512",
+    "Document Metadata, Revision, Embeddings",
+    "NuScale Analytics",
+    "Eng Interview",
+    "Internal Tools (Gordian)",
+    "Agentic Enhancements v1",
+    "Data Ingestion",
+    "Document Sets",
+]
+
+LABELS = [
+    "Alerts",
+    "Analytics",
+    "Bug",
+    "Confirmation",
+    "Data Ingestion",
+    "Database",
+    "Demo",
+    "DevOps",
+    "Device + Security",
+    "Engineering",
+    "Evaluation",
+    "Evgeny-July-Work",
+    "Feature Enhancement",
+    "Hotlist",
+    "Improvement",
+    "Infra",
+    "Infra v1.5",
+    "Internal Tooling",
+    "Migration",
+    "Monitoring",
+    "New Feature",
+    "OCR",
+    "Platform",
+    "Process",
+    "Proof of Concept",
+    "Refactoring",
+    "Research",
+    "SOC-2 Compliance",
+    "Search",
+    "Security Incident",
+    "Spike",
+    "System Access",
+    "Tech Debt",
+    "Tests",
+    "UX",
+    "Vulnerability",
+]
+
+ASSIGNEES = [
+    "spencer@everstar.ai",
+    "kevin.andrade@everstar.ai",
+    "neil@everstar.ai",
+    "steve@everstar.ai",
+    "michael@everstar.ai",
+    "anjali@everstar.ai",
+    "christine@everstar.ai",
+    "theresa@everstar.ai",
+    "zach@everstar.ai",
+    "matthuang@everstar.ai",
+    "adib@everstar.ai",
+    "subh@everstar.ai",
+    "sammy@everstar.ai",
+    "shihab@everstar.ai",
+    "kevin@everstar.ai",
+]
+
 
 @click.group()
 def cli():
@@ -312,11 +424,26 @@ def list_cycles(team_key: str):
     show_default=True,
     help="Issue priority.",
 )
-@click.option("--assignee", "-a", default=None, help="Assignee email or Linear user ID.")
-@click.option("--label", "-l", multiple=True, help="Label name(s). Repeatable.")
+@click.option(
+    "--assignee", "-a",
+    type=click.Choice(ASSIGNEES, case_sensitive=False),
+    default=None,
+    help="Assignee email.",
+)
+@click.option(
+    "--label", "-l",
+    type=click.Choice(LABELS, case_sensitive=False),
+    multiple=True,
+    help="Label name(s). Repeatable.",
+)
 @click.option("--state", "-s", default=None, help="Workflow state name (defaults to team backlog).")
 @click.option("--estimate", "-e", type=int, default=None, help="Story point estimate.")
-@click.option("--project", "-P", default=None, help="Project name to assign this issue to.")
+@click.option(
+    "--project", "-P",
+    type=click.Choice(PROJECTS, case_sensitive=False),
+    default=None,
+    help="Project name to assign this issue to.",
+)
 @click.option("--cycle", "-c", default=None, help="Cycle number or 'current' to assign this issue to.")
 @click.option("--due-date", default=None, help="Due date in YYYY-MM-DD format.")
 @click.option("--parent", default=None, help="Parent issue identifier (e.g. ENG-42). Makes this a sub-issue.")
