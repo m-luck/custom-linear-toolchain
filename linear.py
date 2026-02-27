@@ -340,7 +340,7 @@ def create_issue(
         except ValueError:
             raise click.ClickException("--due-date must be in YYYY-MM-DD format.")
 
-    # ── resolve team id (+ states, members, labels, projects, cycles) ──
+    # ── resolve team id ──
     team_data = _gql(
         """
         query($key: String!) {
@@ -350,8 +350,6 @@ def create_issue(
               states { nodes { id name type } }
               members { nodes { id email } }
               labels { nodes { id name } }
-              projects { nodes { id name } }
-              cycles { nodes { id number name startsAt endsAt } }
             }
           }
         }
@@ -363,6 +361,24 @@ def create_issue(
         raise click.ClickException(f"Team '{team}' not found. Run `teams` to list available teams.")
     team_obj = teams[0]
     team_id = team_obj["id"]
+
+    # ── fetch projects and cycles separately to avoid query complexity limit ──
+    team_extra = _gql(
+        """
+        query($key: String!) {
+          teams(filter: { key: { eq: $key } }) {
+            nodes {
+              projects { nodes { id name } }
+              cycles { nodes { id number name startsAt endsAt } }
+            }
+          }
+        }
+        """,
+        {"key": team.upper()},
+    ) if (project or cycle) else {"teams": {"nodes": [{"projects": {"nodes": []}, "cycles": {"nodes": []}}]}}
+
+    team_obj["projects"] = team_extra["teams"]["nodes"][0]["projects"]
+    team_obj["cycles"] = team_extra["teams"]["nodes"][0]["cycles"]
 
     # ── resolve state id ──
     state_id = None
@@ -759,7 +775,7 @@ def update_issue(identifier, title, state, priority, assignee, estimate, label, 
 
     result = _gql(
         """
-        mutation($id: ID!, $input: IssueUpdateInput!) {
+        mutation($id: String!, $input: IssueUpdateInput!) {
           issueUpdate(id: $id, input: $input) {
             success
             issue { id identifier title url }
